@@ -203,7 +203,6 @@ create function public.read_notifications() returns void language sql security d
 create function public.delete_account() returns void language plpgsql security definer set search_path='' as $$
 declare me public.profiles := private.me();
 begin
-  if me.username in ('pemasok01','supplier01') then raise exception 'Akun uji coba tidak bisa dihapus'; end if;
   if private.balance(me.id) <> 0 then raise exception 'Saldo harus Rp 0'; end if;
   if exists(select 1 from public.deposits where me.id in (farmer_id,supplier_id) and status in ('dikirim','diterima','payment'))
     then raise exception 'Masih ada setoran berjalan'; end if;

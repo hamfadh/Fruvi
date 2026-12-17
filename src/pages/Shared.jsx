@@ -90,14 +90,13 @@ export function Profile() {
   const save = e => { e.preventDefault(); const p = { data: {} }; Object.entries(f).forEach(([k, v]) => k.startsWith('d.') ? p.data[k.slice(2)] = v : p[k] = v)
     run(async () => { await rpc('save_profile', { p }); await refresh(); setEdit(null) }, 'Perubahan tersimpan') }
   const changePw = e => { e.preventDefault(); run(async () => { const { error } = await supabase.auth.updateUser({ password: pw }); if (error) throw new Error('Kata sandi tidak bisa diubah. Gunakan yang berbeda, minimal 6 karakter.'); setPw(null) }, 'Kata sandi diubah') }
-  const demo = ['pemasok01', 'supplier01'].includes(me.username)
   return <>
     <Head title="Profil" />
     <div className="narrow">
       <Card className="id"><span className="avatar">{(me.full_name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span><div><h3>{me.data.nama_usaha || me.full_name}</h3><p>{me.username ? '@' + me.username : 'Akun Google'}</p><Chip tone={{ terverifikasi: 'hijau', ditolak: 'merah' }[me.verification] || 'kuning'}>{me.verification}</Chip></div></Card>
       {Object.entries(fields).map(([t, list]) => <Card key={t}><div className="between"><h3>{t}</h3><Btn kind="ghost small" onClick={() => open(t)}>Edit</Btn></div>{list.map(([k, l]) => <Row key={k} k={l} v={get(k)} />)}</Card>)}
       <Card className="menu-list">
-        {!demo && <button type="button" onClick={() => setPw('')}>Ubah kata sandi<ChevronRight size={16} /></button>}
+        <button type="button" onClick={() => setPw('')}>Ubah kata sandi<ChevronRight size={16} /></button>
         {me.role === 'pemasok' && <Link to="/app/laporan"><span><FileText size={16} />Laporan hasil</span><ChevronRight size={16} /></Link>}
         <Link to="/app/bantuan"><span><HelpCircle size={16} />Bantuan</span><ChevronRight size={16} /></Link>
         <button type="button" className="minus" onClick={logout}><span><LogOut size={16} />Keluar</span></button>

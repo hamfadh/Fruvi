@@ -25,7 +25,6 @@ export function Login() {
   const [f, set] = useState({}), [role, setRole] = useState('pemasok'), [busy, run] = useAction()
   const { session } = useSession(), b = bind(f, set)
   if (session) return <Navigate to="/app" replace />
-  const demo = role + '01'
   return <Shell title="Masuk akun" sub="Masuk untuk melihat kuota dan saldo panenmu.">
     <form onSubmit={e => { e.preventDefault(); run(() => akun({ action: 'masuk', identifier: f.id, password: f.pw })) }}>
       <RolePick role={role} set={setRole} />
@@ -35,7 +34,6 @@ export function Login() {
     </form>
     <div className="or">atau</div><Google />
     <p className="center">Belum punya akun? <Link to="/daftar">Daftar sekarang</Link></p>
-    <button type="button" className="demo" onClick={() => set({ id: demo, pw: 'fruvi123' })}><b>Akun uji coba</b>Username {demo}, kata sandi fruvi123<small>Ketuk untuk mengisi otomatis</small></button>
   </Shell>
 }
 

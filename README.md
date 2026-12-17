@@ -12,5 +12,5 @@ Versi web dari desain "Tugas Besar UI/UX". Demo: pembayaran, pelacakan, dan ungg
 ## Atur PIN admin (Supabase > SQL Editor)
     select private.set_admin_pin('GANTI_6_ANGKA');
 
-## Akun uji coba
-`pemasok01` dan `supplier01`, kata sandi `fruvi123`
+## Akun
+Tidak ada akun bawaan. Buat akun lewat halaman Daftar (email) atau tombol Google.
