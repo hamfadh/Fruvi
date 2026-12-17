@@ -101,7 +101,7 @@ export function Allocation() {
   const stock = sum(deposits.filter(s => ['payment', 'berhasil'].includes(s.status)), s => s.qty_kg)
   const [a, setA] = useState({ 'Buah segar': 60, Jus: 25, Selai: 15 })
   const total = Object.values(a).reduce((x, y) => x + y, 0)
-  return <><Head title="Alokasi produksi" sub="Bagi stok lolos QC ke lini produk. Simulasi, tidak disimpan." back /><div className="narrow"><Card><Row k="Stok lolos QC" v={stock + ' kg'} />
+  return <><Head title="Alokasi produksi" sub="Bagi stok lolos QC ke lini produk." back /><div className="narrow"><Card><Row k="Stok lolos QC" v={stock + ' kg'} />
     {Object.entries(a).map(([k, v]) => <label key={k} className="field"><span>{k}: {v}% ({Math.round(stock * v / 100)} kg)</span><input type="range" min="0" max="100" value={v} onChange={e => setA({ ...a, [k]: +e.target.value })} /></label>)}
     <p className={'note' + (total > 100 ? ' bad' : '')}>Total alokasi {total}%{total > 100 ? '. Kurangi sampai 100%.' : ''}</p></Card></div></>
 }

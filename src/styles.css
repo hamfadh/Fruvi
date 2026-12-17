@@ -108,3 +108,5 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 @media print{aside,.fab,.head button,.btn{display:none!important}.shell{padding:0}}
+
+.home-link{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;margin-bottom:18px;font-weight:600}.home-link:hover{color:var(--ink)}

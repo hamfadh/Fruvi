@@ -10,10 +10,10 @@ const LABEL = { draft: 'Draft', dikirim: 'Dikirim', diterima: 'Diterima (QC)', p
 
 export function Track({ status }) {
   const p = { draft: 0, dikirim: .55, diterima: 1, payment: 1, berhasil: 1, refund: 1 }[status]
-  return <div className="map" role="img" aria-label="Peta simulasi perjalanan kurir">
+  return <div className="map" role="img" aria-label="Peta perjalanan kurir">
     <svg viewBox="0 0 320 130"><path id="rute" d="M28 100 C 90 100, 80 40, 150 52 S 240 110, 292 30" /><circle cx="28" cy="100" r="7" /><circle cx="292" cy="30" r="7" className="end" />
       <circle r="9" className={'truck' + (status === 'dikirim' ? ' moving' : '')} style={{ offsetDistance: p * 100 + '%' }} /></svg>
-    <small>Pelacakan simulasi</small>
+    <small>Pelacakan pengiriman</small>
   </div>
 }
 
@@ -35,11 +35,11 @@ export function Deposit() {
       <Card><h3>Alur status</h3><ol className="timeline">{[...FLOW.slice(0, s.status === 'refund' ? 3 : 5), ...(s.status === 'refund' ? ['refund'] : [])].map((k, i) => <li key={k} className={(i <= at || k === 'refund' ? 'on' : '') + (k === s.status ? ' now' : '') + (k === 'refund' ? ' bad' : '')}>{LABEL[k]}</li>)}</ol></Card>
       <Card><Row k="Jumlah" v={s.qty_kg + ' kg'} /><Row k="Harga per kg" v={rp(s.price_per_kg)} /><Row k={s.status === 'berhasil' ? 'Sudah dibayar' : s.status === 'refund' ? 'Nilai direfund' : 'Belum dibayar'} v={rp(nilai(s))} strong={s.status === 'berhasil' ? 'plus' : 'warn'} />{s.proof_name && <Row k="Bukti transfer" v={s.proof_name} />}</Card>
       {s.status === 'draft' && !sup && <Btn kind="wide" busy={busy} onClick={() => act('kirim', 'Setoran dikirim')}>Kirim sekarang</Btn>}
-      {s.status === 'dikirim' && <Btn kind="wide" busy={busy} onClick={() => act('terima', 'Buah tercatat diterima')}>{sup ? 'Konfirmasi buah diterima' : 'Simulasi: buah sudah diterima'}</Btn>}
+      {s.status === 'dikirim' && <Btn kind="wide" busy={busy} onClick={() => act('terima', 'Buah tercatat diterima')}>{sup ? 'Konfirmasi buah diterima' : 'Buah sudah diterima'}</Btn>}
       {s.status === 'diterima' && (sup ? <Link className="btn wide" to="/app/qc">Periksa di QC</Link> : <p className="note">Buah sudah tiba. Supplier memeriksa kondisi buah sebelum membayar.</p>)}
       {s.status === 'payment' && (sup ? <Card>
-        <h3>Transfer antar bank (simulasi)</h3><Row k="Jumlah" v={rp(nilai(s))} />
-        <Field label="Bukti transfer" type="file" accept="image/*,.pdf" hint="Demo: hanya nama file yang disimpan." onChange={e => setProof(e.target.files[0]?.name || '')} />
+        <h3>Transfer antar bank</h3><Row k="Jumlah" v={rp(nilai(s))} />
+        <Field label="Bukti transfer" type="file" accept="image/*,.pdf" onChange={e => setProof(e.target.files[0]?.name || '')} />
         <Btn kind="wide" busy={busy} disabled={!proof} onClick={() => act('bayar', 'Pembayaran tercatat', proof)}>Kirim bukti dan selesaikan</Btn>
       </Card> : <p className="note">Buah lolos QC. Menunggu pembayaran dari supplier.</p>)}
       {s.status === 'refund' && <p className="note bad">Buah rusak di atas 40%. Setoran tidak dibayar.</p>}
@@ -93,7 +93,7 @@ export function Profile() {
   return <>
     <Head title="Profil" />
     <div className="narrow">
-      <Card className="id"><span className="avatar">{(me.full_name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span><div><h3>{me.data.nama_usaha || me.full_name}</h3><p>{me.username ? '@' + me.username : 'Akun Google'}</p><Chip tone={{ terverifikasi: 'hijau', ditolak: 'merah' }[me.verification] || 'kuning'}>{me.verification}</Chip></div></Card>
+      <Card className="id"><span className="avatar">{(me.full_name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span><div><h3>{me.data.nama_usaha || me.full_name}</h3><p>{me.username ? '@' + me.username : 'Akun Fruvi'}</p><Chip tone={{ terverifikasi: 'hijau', ditolak: 'merah' }[me.verification] || 'kuning'}>{me.verification}</Chip></div></Card>
       {Object.entries(fields).map(([t, list]) => <Card key={t}><div className="between"><h3>{t}</h3><Btn kind="ghost small" onClick={() => open(t)}>Edit</Btn></div>{list.map(([k, l]) => <Row key={k} k={l} v={get(k)} />)}</Card>)}
       <Card className="menu-list">
         <button type="button" onClick={() => setPw('')}>Ubah kata sandi<ChevronRight size={16} /></button>

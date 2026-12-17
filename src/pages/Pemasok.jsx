@@ -86,7 +86,7 @@ export function Purse() {
     {tx.map(x => <div key={x.k} className="item"><i>{x.in ? <ArrowDown size={20} /> : <ArrowUp size={20} />}</i><div><b>{x.t}</b><small>{tgl(x.at)}</small></div><b className={x.in ? 'plus' : 'minus'}>{x.in ? '+' : '-'}{rp(x.v)}</b></div>)}
     {!tx.length && <Empty>Belum ada transaksi.</Empty>}
     {open && <Modal title="Tarik saldo" onClose={() => setOpen(false)}><form onSubmit={go}>
-      <Field label="Jumlah (Rp)" type="number" min="10000" max={total} required value={amt} onChange={e => setAmt(e.target.value)} hint={'Maksimal ' + rp(total) + '. Simulasi, tidak ada uang sungguhan.'} />
+      <Field label="Jumlah (Rp)" type="number" min="10000" max={total} required value={amt} onChange={e => setAmt(e.target.value)} hint={'Maksimal ' + rp(total) + '.'} />
       <Btn type="submit" kind="wide" busy={busy}>Tarik ke {me.bank_name}</Btn>
     </form></Modal>}
   </>

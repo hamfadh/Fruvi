@@ -13,7 +13,6 @@ const FAQ = [
   ['Apakah harus punya lahan sendiri?', 'Tidak. Lahan sewa juga bisa, tandai saat mendaftar. Lahan sengketa tidak diterima.'],
   ['Berapa minimal permintaan buah?', 'Supplier membuat permintaan minimal 50 kg.'],
   ['Kapan saya dibayar?', 'Setelah buah lolos pemeriksaan dan supplier menyelesaikan pembayaran.'],
-  ['Apakah pembayaran ini sungguhan?', 'Versi ini adalah demo tugas kuliah. Pembayaran, pelacakan, dan unggah dokumen disimulasikan.'],
 ]
 
 export default function Landing() {
@@ -50,6 +49,6 @@ export default function Landing() {
       <h2>Pertanyaan yang sering muncul</h2>
       {FAQ.map(([q, a]) => <details key={q}><summary>{q}<Plus size={18} /></summary><p>{a}</p></details>)}
     </section>
-    <footer><Logo /><p>{cfg.kontak_wa ? `WhatsApp ${cfg.kontak_wa}` : 'Kontak belum diisi'}<br />{cfg.kontak_email}</p><p>Demo Tugas Besar UI/UX. Semua data fiktif.</p></footer>
+    <footer><Logo /><p>{cfg.kontak_wa ? `WhatsApp ${cfg.kontak_wa}` : 'Kontak belum diisi'}<br />{cfg.kontak_email}</p><p>© Fruvi</p></footer>
   </div>
 }

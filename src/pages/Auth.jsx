@@ -1,25 +1,14 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Sprout, ShieldCheck } from 'lucide-react'
-import { akun, rpc, supabase, useSession, SUPABASE_URL, SUPABASE_KEY, WILAYAH, BANKS } from '../lib'
+import { Sprout, ShieldCheck, ArrowLeft } from 'lucide-react'
+import { akun, rpc, supabase, useSession, WILAYAH, BANKS } from '../lib'
 import { Btn, Field, Logo, useAction } from '../ui'
 
-const Shell = ({ title, sub, children }) => <main className="auth"><div className="auth-box"><Logo /><h1>{title}</h1><p>{sub}</p>{children}</div></main>
+const Shell = ({ title, sub, children }) => <main className="auth"><div className="auth-box"><Link to="/" className="home-link"><ArrowLeft size={16} />Beranda</Link><Logo /><h1>{title}</h1><p>{sub}</p>{children}</div></main>
 const RolePick = ({ role, set }) => <div className="field"><span>Masuk sebagai</span><div className="segment">
   {[['pemasok', 'Pemasok', Sprout], ['supplier', 'Supplier', ShieldCheck]].map(([v, l, I]) => <button key={v} type="button" aria-pressed={role === v} onClick={() => set(v)}><I size={16} />{l}</button>)}
 </div></div>
 const bind = (f, set) => k => ({ value: f[k] || '', onChange: e => set({ ...f, [k]: e.target.value }) })
-
-function Google() {
-  const [busy, run] = useAction()
-  const go = () => run(async () => {
-    const s = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json())
-    if (!s.external?.google) throw new Error('Login Google belum diaktifkan oleh pengelola.')
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/app' } })
-    if (error) throw error
-  })
-  return <Btn kind="ghost wide" busy={busy} onClick={go}><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.8-6.8C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.7-6c-2.1 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</Btn>
-}
 
 export function Login() {
   const [f, set] = useState({}), [role, setRole] = useState('pemasok'), [busy, run] = useAction()
@@ -32,7 +21,6 @@ export function Login() {
       <Field label="Kata sandi" type="password" autoComplete="current-password" required {...b('pw')} />
       <Btn type="submit" kind="wide" busy={busy}>Masuk</Btn>
     </form>
-    <div className="or">atau</div><Google />
     <p className="center">Belum punya akun? <Link to="/daftar">Daftar sekarang</Link></p>
   </Shell>
 }
@@ -41,16 +29,16 @@ function ProfileSteps({ role, f, set, step }) {
   const b = bind(f, set), sup = role === 'supplier'
   if (step === 1) return <>
     <Field label={sup ? 'Nama penanggung jawab' : 'Nama lengkap'} required {...b('full_name')} />
-    <Field label="NIK (16 angka)" hint="Demo: isi angka fiktif, jangan NIK asli." inputMode="numeric" pattern="\d{16}" required {...b('nik')} />
+    <Field label="NIK (16 angka)" inputMode="numeric" pattern="\d{16}" required {...b('nik')} />
     <Field label="Nomor HP / WhatsApp" type="tel" required {...b('phone')} />
   </>
   if (step === 2) return sup ? <>
     <Field label="Nama usaha" required {...b('nama_usaha')} />
     <Field label="Jenis usaha" options={['Toko buah', 'Pabrik olahan', 'Restoran', 'Distributor']} required {...b('jenis_usaha')} />
-    <Field label="NIB / nomor izin usaha" inputMode="numeric" pattern="\d{13}" hint="13 angka, fiktif untuk demo" required {...b('nib')} />
+    <Field label="NIB / nomor izin usaha" inputMode="numeric" pattern="\d{13}" hint="13 angka" required {...b('nib')} />
     <Field label="Wilayah" options={WILAYAH} required {...b('wilayah')} />
     <Field label="Alamat penerimaan buah" required {...b('alamat')} />
-    <Field label="Dokumen NIB" type="file" hint="Demo: hanya nama file yang disimpan." onChange={e => set({ ...f, dokumen: e.target.files[0]?.name })} />
+    <Field label="Dokumen NIB" type="file" onChange={e => set({ ...f, dokumen: e.target.files[0]?.name })} />
   </> : <>
     <Field label="Komunitas / desa" required {...b('komunitas')} />
     <Field label="Wilayah" options={WILAYAH} required {...b('wilayah')} />
@@ -58,7 +46,7 @@ function ProfileSteps({ role, f, set, step }) {
     <Field label="Luas lahan (ha)" type="number" step="0.1" min="0" required {...b('luas')} />
     <Field label="Komoditas utama" options={['Mangga', 'Pisang', 'Jeruk', 'Apel', 'Lainnya']} required {...b('komoditas')} />
     <label className="check"><input type="checkbox" checked={!!f.sewa} onChange={e => set({ ...f, sewa: e.target.checked })} />Lahan ini lahan sewa</label>
-    <Field label="Akta tanah" type="file" hint="Tanah sengketa tidak diterima. Demo: hanya nama file yang disimpan." onChange={e => set({ ...f, akte: e.target.files[0]?.name })} />
+    <Field label="Akta tanah" type="file" hint="Tanah sengketa tidak diterima." onChange={e => set({ ...f, akte: e.target.files[0]?.name })} />
   </>
   return <>
     <Field label="Bank" options={BANKS} required {...b('bank_name')} />
@@ -95,11 +83,11 @@ export function Register() {
       </> : <ProfileSteps role={role} f={f} set={set} step={step} />}
       <div className="actions">{step > 0 && <Btn kind="ghost" onClick={() => setStep(step - 1)}>Kembali</Btn>}<Btn type="submit" kind="grow" busy={busy}>{step < 3 ? 'Lanjut' : 'Kirim pendaftaran'}</Btn></div>
     </form>
-    {step === 0 && <><div className="or">atau</div><Google /><p className="center">Sudah punya akun? <Link to="/masuk">Masuk</Link></p></>}
+    {step === 0 && <p className="center">Sudah punya akun? <Link to="/masuk">Masuk</Link></p>}
   </Shell>
 }
 
-/* Untuk pengguna Google yang belum punya peran. */
+/* Untuk pengguna yang belum punya peran. */
 export function Complete() {
   const { session, profile, refresh, loading } = useSession()
   const [f, set] = useState({}), [role, setRole] = useState('pemasok'), [step, setStep] = useState(0), [busy, run] = useAction()

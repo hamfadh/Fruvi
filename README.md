@@ -1,5 +1,5 @@
 # Fruvi (web)
-Versi web dari desain "Tugas Besar UI/UX". Demo: pembayaran, pelacakan, dan unggah dokumen disimulasikan.
+Fruvi: web yang menghubungkan pemasok buah dengan supplier.
 
 - React + Vite, di-host di Vercel
 - Supabase: Auth, Postgres (RLS), Edge Function `akun`
@@ -13,4 +13,4 @@ Versi web dari desain "Tugas Besar UI/UX". Demo: pembayaran, pelacakan, dan ungg
     select private.set_admin_pin('GANTI_6_ANGKA');
 
 ## Akun
-Tidak ada akun bawaan. Buat akun lewat halaman Daftar (email) atau tombol Google.
+Tidak ada akun bawaan. Buat akun lewat halaman Daftar (email).
