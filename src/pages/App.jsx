@@ -54,8 +54,10 @@ export default function App() {
 
 function Shell({ me, refresh }) {
   const { data, reload, failed } = useLoad(me)
-  const [out, setOut] = useState(false)
+  const [out, setOut] = useState(false), [hideFab, setHideFab] = useState(false)
   const path = useLocation().pathname
+  // Tombol chat bersembunyi saat menggulir ke bawah supaya tidak menutupi kartu.
+  useEffect(() => { let y = scrollY; const f = () => { setHideFab(scrollY > y && scrollY > 80); y = scrollY }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
   if (!data) return <div className="boot"><img src="/logo.svg" alt="" width="72" /><p>{failed ? 'Data gagal dimuat.' : 'Memuat…'}</p>{failed && <Btn onClick={reload}>Coba lagi</Btn>}</div>
   const sup = me.role === 'supplier'
   const unread = data.notifications.filter(n => !n.read).length
@@ -101,7 +103,7 @@ function Shell({ me, refresh }) {
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </main>
-      {!path.startsWith('/app/chat') && <Link to="/app/chat" className="fab"><MessageCircle size={18} />Chat{!!chatUnread && <em>{chatUnread}</em>}</Link>}
+      {!path.startsWith('/app/chat') && <Link to="/app/chat" className={'fab' + (hideFab ? ' away' : '')}><MessageCircle size={18} />Chat{!!chatUnread && <em>{chatUnread}</em>}</Link>}
     </div>
     {out && <Modal title="Yakin keluar?" onClose={() => setOut(false)}><p>Kamu perlu masuk lagi untuk melihat data.</p><div className="actions"><Btn kind="ghost grow" onClick={() => setOut(false)}>Batal</Btn><Btn kind="grow" onClick={() => supabase.auth.signOut()}>Keluar</Btn></div></Modal>}
   </Data.Provider>

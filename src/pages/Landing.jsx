@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Leaf, Factory, Wallet, Plus } from 'lucide-react'
+import { Leaf, Factory, Wallet, Plus, Tag, Truck, MessageCircle, BellRing, Check, ArrowRight } from 'lucide-react'
 import { supabase, useSession } from '../lib'
 import { Logo } from '../ui'
 
@@ -9,6 +9,16 @@ const STEPS = [
   [Factory, 'Supplier', 'Buah diterima dan diperiksa. Rusak 40% atau kurang lanjut dibayar, di atas itu refund.'],
   [Wallet, 'Bayar', 'Dana masuk ke saldo dompet dan bisa ditarik ke rekening bank.'],
 ]
+const PERKS = [
+  [Tag, 'Harga jelas', 'Harga per kg dan tenggat terlihat sebelum kamu menyetor.'],
+  [Truck, 'Pantau pengiriman', 'Status setoran berubah langsung dari dikirim sampai dibayar.'],
+  [Wallet, 'Dana terlacak', 'Saldo dan riwayat pembayaran tercatat rapi di dompet.'],
+  [MessageCircle, 'Chat langsung', 'Tanya jawab pemasok dan supplier dalam satu aplikasi.'],
+]
+const FOR = {
+  pemasok: ['Kontribusi tanpa harus punya lahan sendiri', 'Harga per kg dan tenggat terlihat sebelum menyetor', 'Riwayat setoran, saldo, dan laporan hasil'],
+  supplier: ['Atur kuota dan jadwal pasokan', 'Periksa kualitas sebelum membayar', 'Data pemasok, lahan, dan wilayah dalam satu tempat'],
+}
 const FAQ = [
   ['Apakah harus punya lahan sendiri?', 'Tidak. Lahan sewa juga bisa, tandai saat mendaftar. Lahan sengketa tidak diterima.'],
   ['Berapa minimal permintaan buah?', 'Supplier membuat permintaan minimal 50 kg.'],
@@ -41,13 +51,19 @@ export default function Landing() {
       <h2>Dari kebun sampai rekening</h2>
       <ol>{STEPS.map(([Icon, t, d]) => <li key={t}><i><Icon size={26} /></i><h3>{t}</h3><p>{d}</p></li>)}</ol>
     </section>
+    <section className="perks reveal">
+      {PERKS.map(([Icon, t, d]) => <article key={t} className="card"><i><Icon size={22} /></i><h3>{t}</h3><p>{d}</p></article>)}
+    </section>
     <section id="untuk" className="roles reveal">
-      <div><h2>Untuk pemasok</h2><ul><li>Kontribusi tanpa harus punya lahan sendiri</li><li>Harga per kg dan tenggat terlihat sebelum menyetor</li><li>Riwayat setoran, saldo, dan laporan hasil</li></ul></div>
-      <div><h2>Untuk supplier</h2><ul><li>Atur kuota dan jadwal pasokan</li><li>Periksa kualitas sebelum membayar</li><li>Data pemasok, lahan, dan wilayah dalam satu tempat</li></ul></div>
+      {[['Untuk pemasok', FOR.pemasok, Leaf], ['Untuk supplier', FOR.supplier, Factory]].map(([t, list, Icon]) => <article key={t} className="card"><span className="role-ico"><Icon size={22} /></span><h2>{t}</h2><ul>{list.map(x => <li key={x}><Check size={16} />{x}</li>)}</ul></article>)}
     </section>
     <section id="faq" className="faq reveal">
       <h2>Pertanyaan yang sering muncul</h2>
       {FAQ.map(([q, a]) => <details key={q}><summary>{q}<Plus size={18} /></summary><p>{a}</p></details>)}
+    </section>
+    <section className="cta reveal">
+      <div><BellRing size={22} /><h2>Siap menyetor atau menerima panen?</h2><p>Buat akun gratis dan mulai dalam beberapa menit.</p></div>
+      <Link className="btn white" to={session ? '/app' : '/daftar'}>{session ? 'Buka aplikasi' : 'Daftar sekarang'}<ArrowRight size={16} /></Link>
     </section>
     <footer><Logo /><p>{cfg.kontak_wa ? `WhatsApp ${cfg.kontak_wa}` : 'Kontak belum diisi'}<br />{cfg.kontak_email}</p><p>© Fruvi</p></footer>
   </div>
