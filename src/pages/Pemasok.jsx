@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { User, Bell, Upload, List, FileText, Check, ArrowUp, ArrowDown, Search } from 'lucide-react'
-import { rp, tgl, sisaHari, nilai, rpc } from '../lib'
+import { rp, tgl, sisaHari, nilai, rpc, downloadCsv } from '../lib'
 import { Btn, Card, Chip, Chips, Empty, Field, Head, Modal, Row, useAction } from '../ui'
 import { useData } from './App'
 
@@ -105,6 +105,6 @@ export function Report() {
     <Chips items={['Semua waktu', ...months]} value={month} onChange={setMonth} />
     <div className="stats"><Card><strong>{done.reduce((a, s) => a + s.qty_kg, 0)} kg</strong><small>Terjual</small></Card><Card><strong>{rp(done.reduce((a, s) => a + nilai(s), 0))}</strong><small>Pendapatan</small></Card><Card><strong>{done.length}</strong><small>Setoran berhasil</small></Card></div>
     <Card><h3>Hasil per komoditas</h3>{Object.entries(by).map(([c, v]) => <div key={c} className="bar"><span>{c}</span><i style={{ width: v / max * 100 + '%' }} /><b>{v} kg</b></div>)}{!done.length && <Empty>Belum ada hasil pada periode ini.</Empty>}</Card>
-    <Btn kind="ghost" onClick={() => print()}>Cetak atau simpan PDF</Btn>
+    <div className="actions"><Btn kind="ghost grow" onClick={() => downloadCsv('laporan-hasil.csv', [['Kode', 'Tanggal', 'Komoditas', 'Kg', 'Harga per kg', 'Nilai'], ...done.map(s => [s.code, tgl(s.created_at), s.commodity, s.qty_kg, s.price_per_kg, nilai(s)])])}>Unduh CSV</Btn><Btn kind="ghost grow" onClick={() => print()}>Cetak atau simpan PDF</Btn></div>
   </>
 }

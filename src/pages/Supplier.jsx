@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight, Package, Truck, CreditCard, PieChart, FileText, Map, User, HelpCircle, LogOut, MessageCircle } from 'lucide-react'
-import { rp, tgl, nilai, sisaHari, rpc } from '../lib'
+import { rp, tgl, nilai, sisaHari, rpc, downloadCsv } from '../lib'
 import { Btn, Card, Chip, Chips, Empty, Field, Head, Modal, Row, useAction } from '../ui'
 import { useData } from './App'
 import { Track } from './Shared'
@@ -109,7 +109,7 @@ export function Allocation() {
 export function Report() {
   const { deposits, people } = useData()
   const rows = people.map(p => { const l = deposits.filter(s => s.farmer_id === p.id); const ok = l.filter(s => s.status === 'berhasil'); return { p, n: l.length, kg: sum(ok, s => s.qty_kg), v: sum(ok), r: l.filter(s => s.status === 'refund').length } }).filter(r => r.n)
-  return <><Head title="Laporan pemasok" back /><Card className="scroll"><table><thead><tr><th>Pemasok</th><th>Setoran</th><th>Berhasil (kg)</th><th>Dibayar</th><th>Refund</th></tr></thead><tbody>{rows.map(r => <tr key={r.p.id}><td>{r.p.name}</td><td>{r.n}</td><td>{r.kg}</td><td>{rp(r.v)}</td><td>{r.r}</td></tr>)}</tbody></table>{!rows.length && <Empty>Belum ada data.</Empty>}</Card><Btn kind="ghost" onClick={() => print()}>Cetak atau simpan PDF</Btn></>
+  return <><Head title="Laporan pemasok" back /><Card className="scroll"><table><thead><tr><th>Pemasok</th><th>Setoran</th><th>Berhasil (kg)</th><th>Dibayar</th><th>Refund</th></tr></thead><tbody>{rows.map(r => <tr key={r.p.id}><td>{r.p.name}</td><td>{r.n}</td><td>{r.kg}</td><td>{rp(r.v)}</td><td>{r.r}</td></tr>)}</tbody></table>{!rows.length && <Empty>Belum ada data.</Empty>}</Card><div className="actions"><Btn kind="ghost grow" onClick={() => downloadCsv('laporan-pemasok.csv', [['Pemasok', 'Setoran', 'Berhasil (kg)', 'Dibayar', 'Refund'], ...rows.map(r => [r.p.name, r.n, r.kg, r.v, r.r])])}>Unduh CSV</Btn><Btn kind="ghost grow" onClick={() => print()}>Cetak atau simpan PDF</Btn></div></>
 }
 
 export function Regions() {

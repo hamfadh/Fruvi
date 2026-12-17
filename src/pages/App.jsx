@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation, Link } from 'react-router-dom'
 import { Home, List, Truck, Wallet, User, LayoutGrid, ClipboardCheck, LayoutDashboard, Bell, Users, MessageCircle, LogOut } from 'lucide-react'
 import { supabase, useSession } from '../lib'
-import { Btn, Logo, Modal } from '../ui'
+import { Btn, Logo, Modal, useToast } from '../ui'
 import * as P from './Pemasok'
 import * as S from './Supplier'
 import * as C from './Shared'
@@ -12,6 +12,8 @@ export const useData = () => useContext(Data)
 
 function useLoad(profile) {
   const [data, setData] = useState(null), [failed, setFailed] = useState(false)
+  const toast = useToast(), path = useLocation().pathname, live = useRef({})
+  live.current = { toast, path, name: data?.name }
   const reload = useCallback(async () => {
     const q = (t, col = 'id') => supabase.from(t).select('*').order(col, { ascending: false })
     const [demands, deposits, withdrawals, messages, notifications, people] = await Promise.all([
@@ -22,7 +24,23 @@ function useLoad(profile) {
     const names = Object.fromEntries(people.data.map(p => [p.id, p]))
     setData({ demands: demands.data, deposits: deposits.data, withdrawals: withdrawals.data, messages: messages.data, notifications: notifications.data, people: people.data, name: id => names[id]?.name || 'Pengguna', person: id => names[id] })
   }, [profile.id])
-  useEffect(() => { reload(); const t = setInterval(() => !document.hidden && reload(), 10000); return () => clearInterval(t) }, [reload])
+  useEffect(() => {
+    reload()
+    // Realtime: setiap perubahan di tabel memicu muat ulang (digabung 300 ms). Cadangan: cek tiap 60 detik dan saat tab aktif lagi.
+    let w; const soon = () => { clearTimeout(w); w = setTimeout(reload, 300) }
+    const ch = supabase.channel('fruvi-' + profile.id)
+    ;['demands', 'deposits', 'withdrawals', 'messages', 'notifications', 'profiles'].forEach(table => ch.on('postgres_changes', { event: '*', schema: 'public', table }, p => {
+      const { toast, path, name } = live.current, n = p.new
+      if (p.eventType === 'INSERT' && table === 'notifications' && n.user_id === profile.id) toast(n.title)
+      if (p.eventType === 'INSERT' && table === 'messages' && n.recipient_id === profile.id && !path.startsWith('/app/chat/' + n.sender_id)) toast('Pesan baru dari ' + (name?.(n.sender_id) || 'pengguna') + ': ' + n.body.slice(0, 60))
+      soon()
+    }))
+    ch.subscribe()
+    const t = setInterval(() => !document.hidden && reload(), 60000)
+    const vis = () => !document.hidden && reload()
+    document.addEventListener('visibilitychange', vis)
+    return () => { clearTimeout(w); clearInterval(t); document.removeEventListener('visibilitychange', vis); supabase.removeChannel(ch) }
+  }, [reload])
   return { data, reload, failed }
 }
 
@@ -41,6 +59,7 @@ function Shell({ me, refresh }) {
   if (!data) return <div className="boot"><img src="/logo.svg" alt="" width="72" /><p>{failed ? 'Data gagal dimuat.' : 'Memuat…'}</p>{failed && <Btn onClick={reload}>Coba lagi</Btn>}</div>
   const sup = me.role === 'supplier'
   const unread = data.notifications.filter(n => !n.read).length
+  const chatUnread = data.messages.filter(m => m.recipient_id === me.id && !m.read_at).length
   const qc = data.deposits.filter(d => d.status === 'diterima').length
   const nav = sup
     ? [['menu', 'Menu', LayoutGrid], ['qc', 'QC', ClipboardCheck, qc], ['', 'Ringkasan', LayoutDashboard], ['notifikasi', 'Peringatan', Bell, unread], ['pemasok', 'Pemasok', Users]]
@@ -82,7 +101,7 @@ function Shell({ me, refresh }) {
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </main>
-      {!path.startsWith('/app/chat') && <Link to="/app/chat" className="fab"><MessageCircle size={18} />Chat</Link>}
+      {!path.startsWith('/app/chat') && <Link to="/app/chat" className="fab"><MessageCircle size={18} />Chat{!!chatUnread && <em>{chatUnread}</em>}</Link>}
     </div>
     {out && <Modal title="Yakin keluar?" onClose={() => setOut(false)}><p>Kamu perlu masuk lagi untuk melihat data.</p><div className="actions"><Btn kind="ghost grow" onClick={() => setOut(false)}>Batal</Btn><Btn kind="grow" onClick={() => supabase.auth.signOut()}>Keluar</Btn></div></Modal>}
   </Data.Provider>

@@ -110,3 +110,5 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media print{aside,.fab,.head button,.btn{display:none!important}.shell{padding:0}}
 
 .home-link{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;margin-bottom:18px;font-weight:600}.home-link:hover{color:var(--ink)}
+.fab em,.badge{font-style:normal;font-size:.7rem;font-weight:700;background:var(--red);color:#fff;border-radius:99px;min-width:20px;padding:1px 6px;text-align:center}
+.bubbles p small{display:block;font-size:.68rem;opacity:.7;margin-top:2px}

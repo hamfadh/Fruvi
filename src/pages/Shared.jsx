@@ -65,13 +65,17 @@ export function Chat() {
   const { people, messages, me, name, reload } = useData()
   const [text, setText] = useState(''), [busy, run] = useAction(), end = useRef(null)
   const thread = messages.filter(m => m.sender_id === id || m.recipient_id === id).slice().reverse()
+  const unreadHere = thread.filter(m => m.recipient_id === me.id && !m.read_at).length
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [thread.length, id])
-  if (!id) return <><Head title="Chat" back /><div className="narrow">{people.map(p => { const last = messages.find(m => m.sender_id === p.id || m.recipient_id === p.id)
-    return <Link key={p.id} to={'/app/chat/' + p.id} className="item"><i>{p.name.slice(0, 2).toUpperCase()}</i><div><b>{p.name}</b><small>{last?.body || 'Belum ada pesan'}</small></div></Link> })}{!people.length && <Empty>Belum ada kontak.</Empty>}</div></>
+  // Pesan yang masuk saat percakapan terbuka langsung ditandai terbaca.
+  useEffect(() => { if (id && unreadHere) rpc('mark_chat_read', { p_with: id }).then(reload).catch(() => {}) }, [id, unreadHere])
+  if (!id) return <><Head title="Chat" back /><div className="narrow">{people.map(p => { const last = messages.find(m => m.sender_id === p.id || m.recipient_id === p.id), n = messages.filter(m => m.sender_id === p.id && m.recipient_id === me.id && !m.read_at).length
+    return <Link key={p.id} to={'/app/chat/' + p.id} className={'item' + (n ? ' unread' : '')}><i>{p.name.slice(0, 2).toUpperCase()}</i><div><b>{p.name}</b><small>{last ? (last.sender_id === me.id ? 'Kamu: ' : '') + last.body : 'Belum ada pesan'}</small></div>{!!n && <em className="badge">{n}</em>}</Link> })}{!people.length && <Empty>Belum ada kontak.</Empty>}</div></>
   const send = e => { e.preventDefault(); if (!text.trim()) return; run(async () => { await rpc('send_message', { p_to: id, p_body: text }); setText(''); await reload() }) }
+  const lastMine = thread.filter(m => m.sender_id === me.id).at(-1)
   return <div className="narrow chat">
     <Head title={name(id)} back />
-    <div className="bubbles">{thread.map(m => <p key={m.id} className={m.sender_id === me.id ? 'mine' : ''}>{m.body}</p>)}{!thread.length && <Empty>Mulai percakapan.</Empty>}<span ref={end} /></div>
+    <div className="bubbles" aria-live="polite">{thread.map(m => <p key={m.id} className={m.sender_id === me.id ? 'mine' : ''}>{m.body}<small>{new Date(m.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}{m === lastMine && (m.read_at ? ' · Dibaca' : ' · Terkirim')}</small></p>)}{!thread.length && <Empty>Mulai percakapan.</Empty>}<span ref={end} /></div>
     <form onSubmit={send}><input aria-label="Tulis pesan" placeholder="Tulis pesan…" maxLength="1000" value={text} onChange={e => setText(e.target.value)} /><Btn type="submit" busy={busy} aria-label="Kirim"><Send size={18} /></Btn></form>
   </div>
 }

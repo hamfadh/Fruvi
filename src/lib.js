@@ -46,3 +46,11 @@ export function SessionProvider({ children }) {
   const loading = session === undefined || (!!uid && profile?.id !== uid)
   return createElement(Session.Provider, { value: { session, profile, refresh, loading } }, children)
 }
+
+/* Unduh tabel sebagai CSV (dibuka Excel dengan benar: BOM + titik koma). */
+export function downloadCsv(name, rows) {
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}

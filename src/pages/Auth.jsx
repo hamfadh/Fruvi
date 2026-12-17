@@ -21,6 +21,7 @@ export function Login() {
       <Field label="Kata sandi" type="password" autoComplete="current-password" required {...b('pw')} />
       <Btn type="submit" kind="wide" busy={busy}>Masuk</Btn>
     </form>
+    <p className="center"><Link to="/lupa">Lupa kata sandi?</Link></p>
     <p className="center">Belum punya akun? <Link to="/daftar">Daftar sekarang</Link></p>
   </Shell>
 }
@@ -106,5 +107,31 @@ export function Complete() {
       <Btn type="submit" kind="wide" busy={busy}>{step < 3 ? 'Lanjut' : 'Simpan'}</Btn>
     </form>
     <button type="button" className="link" onClick={() => supabase.auth.signOut()}>Keluar</button>
+  </Shell>
+}
+
+export function Forgot() {
+  const [email, setEmail] = useState(''), [sent, setSent] = useState(false), [busy, run] = useAction()
+  return <Shell title="Lupa kata sandi" sub="Masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.">
+    {sent ? <p role="status">Tautan sudah dikirim ke {email}. Cek kotak masuk dan folder spam, lalu buka tautannya.</p> :
+      <form onSubmit={e => { e.preventDefault(); run(async () => { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/atur-sandi' }); if (error) throw new Error('Email tidak bisa dikirim sekarang. Coba beberapa menit lagi.'); setSent(true) }) }}>
+        <Field label="Email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+        <Btn type="submit" kind="wide" busy={busy}>Kirim tautan</Btn>
+      </form>}
+    <p className="center"><Link to="/masuk">Kembali ke halaman masuk</Link></p>
+  </Shell>
+}
+
+/* Halaman tujuan tautan email: sesi pemulihan dibuat otomatis oleh Supabase. */
+export function ResetPassword() {
+  const { session, loading } = useSession(), nav = useNavigate()
+  const [pw, setPw] = useState(''), [busy, run] = useAction()
+  if (loading) return null
+  if (!session) return <Shell title="Tautan tidak berlaku" sub="Tautan sudah dipakai atau kedaluwarsa."><p className="center"><Link to="/lupa">Minta tautan baru</Link></p></Shell>
+  return <Shell title="Kata sandi baru" sub={session.user.email}>
+    <form onSubmit={e => { e.preventDefault(); run(async () => { const { error } = await supabase.auth.updateUser({ password: pw }); if (error) throw new Error('Kata sandi tidak bisa diubah. Gunakan yang berbeda, minimal 6 karakter.'); nav('/app') }, 'Kata sandi diubah') }}>
+      <Field label="Kata sandi baru" type="password" minLength="6" autoComplete="new-password" hint="Minimal 6 karakter" required value={pw} onChange={e => setPw(e.target.value)} />
+      <Btn type="submit" kind="wide" busy={busy}>Simpan kata sandi</Btn>
+    </form>
   </Shell>
 }

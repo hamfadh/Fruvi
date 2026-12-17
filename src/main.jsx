@@ -6,7 +6,7 @@ import './styles.css'
 import { ToastProvider } from './ui'
 import { SessionProvider } from './lib'
 import Landing from './pages/Landing'
-import { Login, Register, Complete } from './pages/Auth'
+import { Login, Register, Complete, Forgot, ResetPassword } from './pages/Auth'
 import App from './pages/App'
 const Admin = lazy(() => import('./pages/Admin'))
 
@@ -16,6 +16,8 @@ createRoot(document.getElementById('root')).render(
       <Route path="/" element={<Landing />} />
       <Route path="/masuk" element={<Login />} />
       <Route path="/daftar" element={<Register />} />
+      <Route path="/lupa" element={<Forgot />} />
+      <Route path="/atur-sandi" element={<ResetPassword />} />
       <Route path="/lengkapi" element={<Complete />} />
       <Route path="/app/*" element={<App />} />
       <Route path="/fruviadmin" element={<Admin />} />
