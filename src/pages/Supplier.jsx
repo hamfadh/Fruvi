@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight, Package, Truck, CreditCard, PieChart, FileText, Map, User, HelpCircle, LogOut, MessageCircle } from 'lucide-react'
-import { rp, tgl, nilai, sisaHari, rpc, downloadCsv } from '../lib'
+import { rp, tgl, nilai, sisaHari, rpc, downloadCsv, vs } from '../lib'
 import { Btn, Card, Chip, Chips, Empty, Field, Head, Modal, Row, useAction } from '../ui'
 import { useData } from './App'
 import { Track } from './Shared'
@@ -11,11 +11,11 @@ const sum = (l, f = nilai) => l.reduce((a, s) => a + f(s), 0)
 
 export function Summary() {
   const { deposits } = useData()
-  const owed = deposits.filter(s => ['diterima', 'payment'].includes(s.status))
+  const owed = deposits.filter(s => s.status === 'payment' && !s.paid_at)
   const rows = [['dikirim', 'Pelacakan kurir', 'pelacakan'], ['diterima', 'Periksa di QC', 'qc'], ['payment', 'Buka pembayaran', 'pembayaran'], ['berhasil', 'Lihat laporan', 'laporan'], ['refund', 'Lihat laporan', 'laporan']]
   return <>
-    <Head title="Ringkasan pasokan" sub="Alur: Dikirim, Diterima (QC), Payment, lalu Berhasil atau Refund." />
-    <div className="balance dark"><small>Tagihan belum lunas</small><strong>{rp(sum(owed))}</strong><small>{owed.map(s => s.code).join(', ') || 'Tidak ada tagihan'}</small></div>
+    <Head title="Ringkasan pasokan" sub="Alur: Pembayaran, Dikirim, Diterima (QC), lalu Berhasil atau Refund." />
+    <div className="balance dark"><small>Menunggu pembayaranmu</small><strong>{rp(sum(owed))}</strong><small>{owed.map(s => s.code).join(', ') || 'Tidak ada tagihan'}</small></div>
     <div className="grid">{rows.map(([st, l, to]) => <Link key={st} to={'/app/' + to} className="card link-card"><div className="between"><small>{deposits.filter(s => s.status === st).length} setoran</small><Chip status={st} /></div><b className="go">{l}<ChevronRight size={16} /></b></Link>)}</div>
   </>
 }
@@ -36,9 +36,9 @@ export function Qc() {
   const list = deposits.filter(s => s.status === 'diterima')
   const act = (s, a, ok) => run(async () => { await rpc('advance_deposit', { p_id: s.id, p_action: a }); setRefund(null); await reload() }, ok)
   return <>
-    <Head title="QC" sub="Buah yang sudah tiba diperiksa di sini. Rusak di atas 40% berarti refund." />
+    <Head title="QC" sub="Buah yang sudah tiba diperiksa di sini. Rusak di atas 40% berarti refund. Yang tidak diperiksa lolos otomatis." />
     <div className="grid">{list.map(s => <Card key={s.id}><div className="between"><small>{s.code}</small><Chip tone="kuning">Menunggu QC</Chip></div><h3>{name(s.farmer_id)}</h3><p>{s.commodity}, Gr. {s.grade}</p><Row k="Berat diterima" v={s.qty_kg + ' kg'} /><Row k="Harga per kg" v={rp(s.price_per_kg)} /><Row k="Nilai tagihan" v={rp(nilai(s))} strong="plus" />
-      <Btn kind="wide" busy={busy} onClick={() => act(s, 'lolos', 'Lolos QC, lanjut pembayaran')}>Rusak 40% atau kurang: bayar</Btn><Btn kind="wide danger" onClick={() => setRefund(s)}>Rusak di atas 40%: refund</Btn></Card>)}</div>
+      <Btn kind="wide" busy={busy} onClick={() => act(s, 'lolos', 'Lolos QC, dana dilepas')}>Rusak 40% atau kurang: loloskan</Btn><Btn kind="wide danger" onClick={() => setRefund(s)}>Rusak di atas 40%: refund</Btn></Card>)}</div>
     {!list.length && <Empty>Tidak ada buah yang menunggu pemeriksaan.</Empty>}
     {refund && <Modal title="Konfirmasi refund" onClose={() => setRefund(null)}><p>{refund.code} dari {name(refund.farmer_id)} senilai {rp(nilai(refund))} tidak akan dibayar.</p><div className="actions"><Btn kind="ghost grow" onClick={() => setRefund(null)}>Batal</Btn><Btn kind="danger grow" busy={busy} onClick={() => act(refund, 'rusak', 'Refund tercatat')}>Konfirmasi refund</Btn></div></Modal>}
   </>
@@ -71,10 +71,10 @@ export function Demands() {
 const List = ({ title, sub, statuses, empty, track }) => {
   const { deposits, name } = useData()
   const list = deposits.filter(s => statuses.includes(s.status))
-  return <><Head title={title} sub={sub} back /><div className="grid">{list.map(s => <Card key={s.id}>{track && <Track status={s.status} />}<div className="between"><small>{s.code}</small><Chip status={s.status} /></div><h3>{name(s.farmer_id)}</h3><p>{s.commodity}, {s.qty_kg} kg</p><div className="between foot"><strong>{rp(nilai(s))}</strong><Link className="btn small" to={'/app/setoran/' + s.id}>Buka detail</Link></div></Card>)}</div>{!list.length && <Empty>{empty}</Empty>}</>
+  return <><Head title={title} sub={sub} back /><div className="grid">{list.map(s => <Card key={s.id}>{track && <Track status={s.status} />}<div className="between"><small>{s.code}</small><Chip status={vs(s)} /></div><h3>{name(s.farmer_id)}</h3><p>{s.commodity}, {s.qty_kg} kg</p><div className="between foot"><strong>{rp(nilai(s))}</strong><Link className="btn small" to={'/app/setoran/' + s.id}>Buka detail</Link></div></Card>)}</div>{!list.length && <Empty>{empty}</Empty>}</>
 }
 export const Tracking = () => <List title="Pelacakan kurir" sub={SUB} statuses={['dikirim']} empty="Tidak ada kiriman di perjalanan." track />
-export const Payments = () => <List title="Pembayaran" sub="Bayar setoran yang sudah lolos QC." statuses={['payment', 'berhasil']} empty="Belum ada tagihan." />
+export const Payments = () => <List title="Pembayaran" sub="Pilih metode dan bayar setoran yang diajukan pemasok. Setelah itu buah diantar otomatis." statuses={['payment', 'berhasil']} empty="Belum ada tagihan." />
 
 export function Farmers() {
   const { people, deposits } = useData()
@@ -92,7 +92,7 @@ export function Farmer() {
   return <><Head title="Detail dan audit lahan" back /><div className="narrow">
     <Card><h3>{p.name}</h3><Chip tone={p.verification === 'terverifikasi' ? 'hijau' : 'kuning'}>{p.verification}</Chip><Row k="Komunitas" v={p.data.komunitas} /><Row k="Wilayah" v={p.wilayah} /><Row k="Luas lahan" v={p.data.luas && p.data.luas + ' ha'} /><Row k="Komoditas" v={p.data.komoditas} /><Row k="Status lahan" v={p.data.sewa ? 'Sewa' : 'Milik sendiri'} /></Card>
     <Link className="btn wide" to={'/app/chat/' + id}>Kirim pesan</Link>
-    <h2>Setoran terakhir</h2>{list.map(s => <Link key={s.id} to={'/app/setoran/' + s.id} className="item"><i><Package size={20} /></i><div><b>{s.code} {s.commodity}</b><small>{s.qty_kg} kg, {tgl(s.created_at)}</small></div><Chip status={s.status} /></Link>)}{!list.length && <Empty>Belum ada setoran.</Empty>}
+    <h2>Setoran terakhir</h2>{list.map(s => <Link key={s.id} to={'/app/setoran/' + s.id} className="item"><i><Package size={20} /></i><div><b>{s.code} {s.commodity}</b><small>{s.qty_kg} kg, {tgl(s.created_at)}</small></div><Chip status={vs(s)} /></Link>)}{!list.length && <Empty>Belum ada setoran.</Empty>}
   </div></>
 }
 

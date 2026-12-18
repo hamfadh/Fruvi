@@ -13,7 +13,7 @@ export const useData = () => useContext(Data)
 function useLoad(profile) {
   const [data, setData] = useState(null), [failed, setFailed] = useState(false)
   const toast = useToast(), path = useLocation().pathname, live = useRef({})
-  live.current = { toast, path, name: data?.name }
+  live.current = { toast, path, name: data?.name, busyDeposits: !!data?.deposits.some(d => d.next_at) }
   const reload = useCallback(async () => {
     const q = (t, col = 'id') => supabase.from(t).select('*').order(col, { ascending: false })
     const [demands, deposits, withdrawals, messages, notifications, people] = await Promise.all([
@@ -39,7 +39,13 @@ function useLoad(profile) {
     const t = setInterval(() => !document.hidden && reload(), 60000)
     const vis = () => !document.hidden && reload()
     document.addEventListener('visibilitychange', vis)
-    return () => { clearTimeout(w); clearInterval(t); document.removeEventListener('visibilitychange', vis); supabase.removeChannel(ch) }
+    // Simulasi otomatis: server memajukan status (dibayar, diantar, tiba, QC) tiap beberapa detik.
+    const tick = setInterval(async () => {
+      if (document.hidden || !live.current.busyDeposits) return
+      const { data: n } = await supabase.rpc('advance_due')
+      if (n > 0) reload()
+    }, 3000)
+    return () => { clearTimeout(w); clearInterval(t); clearInterval(tick); document.removeEventListener('visibilitychange', vis); supabase.removeChannel(ch) }
   }, [reload])
   return { data, reload, failed }
 }

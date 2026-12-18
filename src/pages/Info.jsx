@@ -33,7 +33,7 @@ const Updated = () => <p className="updated">Terakhir diperbarui: 18 Desember 20
 const PAGES = {
   tentang: { title: 'Tentang Fruvi', body: <>
     <p className="lead">Fruvi adalah aplikasi yang mempertemukan pemasok buah dengan supplier, supaya jual beli hasil panen lebih jelas harganya, jelas jadwalnya, dan jelas kapan dana diterima.</p>
-    <div className="summary"><b>Ringkasnya</b><ul><li>Supplier membuat permintaan: jenis buah, jumlah, mutu, harga per kg, dan tenggat.</li><li>Pemasok memilih permintaan dan mengirim setoran.</li><li>Buah diperiksa, lalu dibayar ke saldo dompet pemasok.</li></ul></div>
+    <div className="summary"><b>Ringkasnya</b><ul><li>Supplier membuat permintaan: jenis buah, jumlah, mutu, harga per kg, dan tenggat.</li><li>Pemasok memilih permintaan dan mengirim setoran.</li><li>Supplier membayar lebih dulu, buah diantar, lalu diperiksa dan dananya diteruskan ke pemasok.</li></ul></div>
 
     <h2>Masalah yang ingin dibantu</h2>
     <p>Pemasok kecil sering tidak tahu berapa kebutuhan supplier, berapa harganya, dan kapan dibayar. Supplier sulit mengatur kuota dan jadwal pasokan dari banyak pemasok sekaligus. Fruvi mengumpulkan semuanya di satu tempat sehingga kedua pihak melihat informasi yang sama.</p>
@@ -50,10 +50,11 @@ const PAGES = {
     <h2>Alur setoran</h2>
     <ol className="steps">
       <li><b>Permintaan dibuat.</b> Supplier menentukan buah, jumlah (minimal 50 kg), mutu, harga, dan tenggat.</li>
-      <li><b>Setoran dikirim.</b> Pemasok memilih permintaan, menentukan jumlah, lalu mengirim buahnya.</li>
-      <li><b>Diterima dan diperiksa.</b> Supplier memeriksa mutu buah yang tiba (QC).</li>
-      <li><b>Pembayaran.</b> Jika buah rusak 40% atau kurang, pembayaran dilanjutkan. Jika lebih dari 40%, setoran di-refund.</li>
-      <li><b>Dana masuk.</b> Nilai setoran masuk ke saldo dompet pemasok dan bisa ditarik ke rekening bank.</li>
+      <li><b>Setoran diajukan.</b> Pemasok memilih permintaan, menentukan jumlah, dan memilih cara menerima dana (dompet atau rekening bank).</li>
+      <li><b>Supplier membayar.</b> Supplier memilih metode pembayaran (transfer bank, QRIS, e-wallet, atau kartu). Buah baru diantar setelah pembayaran dibuat.</li>
+      <li><b>Diantar dan diterima.</b> Status berubah otomatis dari dikirim sampai tiba, tanpa perlu muat ulang.</li>
+      <li><b>Diperiksa (QC).</b> Jika buah rusak 40% atau kurang, setoran lolos. Jika lebih dari 40%, setoran di-refund.</li>
+      <li><b>Dana diterima.</b> Nilai setoran masuk ke dompet pemasok atau langsung ke rekening bank sesuai pilihannya.</li>
     </ol>
 
     <h2>Fitur utama</h2>

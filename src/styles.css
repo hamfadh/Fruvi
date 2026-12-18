@@ -226,3 +226,11 @@ h1,h2,h3{letter-spacing:-.015em}
 
 .install{display:flex;align-items:center;gap:14px}.install i{flex:none;width:46px;height:46px;border-radius:15px;background:#E3F2E4;color:var(--green);display:grid;place-items:center}.install h3{margin:0 0 2px}.install p{margin:0;color:var(--mute);font-size:.92rem}.install>div{flex:1;min-width:0}
 .land nav .install-btn{margin-right:8px}@media (max-width:620px){.land nav .install-btn{display:none}}
+
+/* Pilihan metode pembayaran */
+.methods{display:grid;gap:8px;margin:12px 0}
+.method{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid #dfe6d8;border-radius:14px;background:#fff;cursor:pointer;font-weight:600;transition:border-color .15s,background .15s}
+.method:hover{border-color:var(--green)}
+.method.on{border-color:var(--green);background:#eef7ef}
+.method input{accent-color:var(--green);width:18px;height:18px}
+.note.ok{color:var(--deep);background:#eef7ef;border-radius:14px;padding:12px 14px}

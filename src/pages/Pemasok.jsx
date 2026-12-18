@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { User, Bell, Upload, List, FileText, Check, ArrowUp, ArrowDown, Search } from 'lucide-react'
-import { rp, tgl, sisaHari, nilai, rpc, downloadCsv } from '../lib'
+import { rp, tgl, sisaHari, nilai, rpc, downloadCsv, vs } from '../lib'
 import { Btn, Card, Chip, Chips, Empty, Field, Head, Modal, Row, useAction } from '../ui'
 import { useData } from './App'
 
@@ -24,7 +24,7 @@ export function Dashboard() {
         <div className="section"><h2>Permintaan terbaru</h2><Link to="/app/permintaan">Lihat semua</Link></div>
         {open[0] ? <Link to="/app/permintaan" className="card link-card"><div className="between"><h3>{open[0].commodity}</h3><Chip tone="hijau">Terbuka</Chip></div><p>Dibutuhkan {open[0].qty_kg} kg, Grade {open[0].grade}, {rp(open[0].price_per_kg)}/kg</p><small className="warn">Tenggat {sisaHari(open[0].deadline)} hari lagi</small></Link> : <Empty>Belum ada permintaan terbuka.</Empty>}
         <div className="section"><h2>Aktivitas terakhir</h2></div>
-        {deposits.slice(0, 3).map(s => <Link key={s.id} to={'/app/setoran/' + s.id} className="item"><i><Check size={20} /></i><div><b>{s.code} {s.status === 'berhasil' ? 'berhasil' : ''}</b><small>{s.commodity}, {s.qty_kg} kg, {tgl(s.updated_at)}</small></div>{s.status === 'berhasil' ? <b className="plus">+{rp(nilai(s))}</b> : <Chip status={s.status} />}</Link>)}
+        {deposits.slice(0, 3).map(s => <Link key={s.id} to={'/app/setoran/' + s.id} className="item"><i><Check size={20} /></i><div><b>{s.code} {s.status === 'berhasil' ? 'berhasil' : ''}</b><small>{s.commodity}, {s.qty_kg} kg, {tgl(s.updated_at)}</small></div>{s.status === 'berhasil' ? <b className="plus">+{rp(nilai(s))}</b> : <Chip status={vs(s)} />}</Link>)}
         {!deposits.length && <Empty>Belum ada setoran. Mulai dari menu Permintaan.</Empty>}
       </div>
     </div>
@@ -33,23 +33,24 @@ export function Dashboard() {
 
 export function Demands() {
   const { demands, name, reload } = useData()
-  const [kind, setKind] = useState('Semua'), [q, setQ] = useState(''), [pick, setPick] = useState(null), [qty, setQty] = useState(50), [busy, run] = useAction()
+  const [kind, setKind] = useState('Semua'), [q, setQ] = useState(''), [pick, setPick] = useState(null), [qty, setQty] = useState(50), [payout, setPayout] = useState('dompet'), [busy, run] = useAction()
   const nav = useNavigate()
   const list = demands.filter(d => d.status === 'terbuka' && sisaHari(d.deadline) >= 0 && (kind === 'Semua' || d.commodity.startsWith(kind)) && (d.commodity + name(d.supplier_id)).toLowerCase().includes(q.toLowerCase()))
-  const send = e => { e.preventDefault(); run(async () => { const id = await rpc('create_deposit', { p_demand: pick.id, p_qty: +qty }); await reload(); nav('/app/setoran/' + id) }, 'Draft setoran dibuat') }
+  const send = e => { e.preventDefault(); run(async () => { const id = await rpc('create_deposit', { p_demand: pick.id, p_qty: +qty, p_payout: payout }); await reload(); nav('/app/setoran/' + id) }, 'Draft setoran dibuat') }
   return <>
     <Head title="Permintaan pasokan" />
     <label className="search"><Search size={18} /><input aria-label="Cari permintaan" placeholder="Cari buah atau supplier" value={q} onChange={e => setQ(e.target.value)} /></label>
     <Chips items={['Semua', 'Mangga', 'Pisang', 'Jeruk', 'Apel']} value={kind} onChange={setKind} />
     <div className="grid">{list.map(d => <Card key={d.id}>
       <div className="between"><div><h3>{d.commodity}</h3><small>{name(d.supplier_id)}, {d.qty_kg} kg, Gr. {d.grade}</small></div><Chip tone="kuning">{sisaHari(d.deadline)} hari lagi</Chip></div>
-      <div className="between foot"><strong>{rp(d.price_per_kg)}/kg</strong><Btn kind="small" onClick={() => { setPick(d); setQty(50) }}>Ajukan setoran</Btn></div>
+      <div className="between foot"><strong>{rp(d.price_per_kg)}/kg</strong><Btn kind="small" onClick={() => { setPick(d); setQty(50); setPayout('dompet') }}>Ajukan setoran</Btn></div>
     </Card>)}</div>
     {!list.length && <Empty>Tidak ada permintaan yang cocok.</Empty>}
     {pick && <Modal title="Tambahkan setoran" onClose={() => setPick(null)}><form onSubmit={send}>
       <p>{pick.commodity}, {name(pick.supplier_id)}</p>
       <Field label="Jumlah (kg)" type="number" min="1" max={pick.qty_kg} required value={qty} onChange={e => setQty(e.target.value)} />
       <Row k="Perkiraan nilai" v={rp(qty * pick.price_per_kg)} />
+      <Field label="Terima dana lewat" options={['Dompet Fruvi', 'Rekening bank']} value={payout === 'rekening' ? 'Rekening bank' : 'Dompet Fruvi'} onChange={e => setPayout(e.target.value === 'Rekening bank' ? 'rekening' : 'dompet')} />
       <div className="actions"><Btn kind="ghost grow" onClick={() => setPick(null)}>Batal</Btn><Btn type="submit" kind="grow" busy={busy}>Ajukan setoran</Btn></div>
     </form></Modal>}
   </>
@@ -63,7 +64,7 @@ export function Deposits() {
     <Head title="Setoran" />
     <Chips items={['Aktif', 'Riwayat']} value={tab} onChange={setTab} />
     <div className="grid">{list.map(s => <Link key={s.id} to={'/app/setoran/' + s.id} className="card link-card">
-      <div className="between"><small>{s.code}</small><Chip status={s.status} /></div><h3>{s.commodity}</h3><p>{name(s.supplier_id)}, {s.qty_kg} kg, Gr. {s.grade}</p><strong>{rp(nilai(s))}</strong>
+      <div className="between"><small>{s.code}</small><Chip status={vs(s)} /></div><h3>{s.commodity}</h3><p>{name(s.supplier_id)}, {s.qty_kg} kg, Gr. {s.grade}</p><strong>{rp(nilai(s))}</strong>
     </Link>)}</div>
     {!list.length && <Empty>{tab === 'Aktif' ? 'Tidak ada setoran berjalan.' : 'Belum ada riwayat.'}</Empty>}
   </>

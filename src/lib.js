@@ -12,7 +12,7 @@ export const sisaHari = d => Math.ceil((new Date(d + 'T23:59:59') - Date.now()) 
 export const nilai = s => s.qty_kg * s.price_per_kg
 export const WILAYAH = ['Depok', 'Bogor', 'Bekasi', 'Tangerang', 'Jakarta', 'Bandung', 'Malang', 'Lainnya']
 export const BANKS = ['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga']
-export const STATUS = { draft: ['Draft', 'netral'], dikirim: ['Dikirim', 'biru'], diterima: ['Diterima (QC)', 'kuning'], payment: ['Payment', 'ungu'], berhasil: ['Berhasil', 'hijau'], refund: ['Refund', 'merah'] }
+export const STATUS = { draft: ['Draft', 'netral'], dikirim: ['Dikirim', 'biru'], diterima: ['Diterima (QC)', 'kuning'], payment: ['Menunggu bayar', 'ungu'], diproses: ['Dibayar', 'biru'], berhasil: ['Berhasil', 'hijau'], refund: ['Refund', 'merah'] }
 
 export async function akun(body) {
   const { data, error } = await supabase.functions.invoke('akun', { body })
@@ -54,3 +54,7 @@ export function downloadCsv(name, rows) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
+
+// Status tampilan: payment yang sudah dibayar tampil sebagai 'diproses'.
+export const vs = s => (s.status === 'payment' && s.paid_at ? 'diproses' : s.status)
+export const METODE = { va: 'Transfer bank (VA)', qris: 'QRIS', ewallet: 'E-wallet', kartu: 'Kartu debit/kredit' }

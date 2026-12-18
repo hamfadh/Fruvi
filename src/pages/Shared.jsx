@@ -2,15 +2,15 @@ import { InstallCard } from '../pwa'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Send, ArrowDown, ArrowUp, RefreshCw, FileText, HelpCircle, LogOut, ChevronRight, Plus } from 'lucide-react'
-import { rp, tgl, nilai, rpc, supabase, BANKS, WILAYAH } from '../lib'
+import { rp, tgl, nilai, rpc, supabase, BANKS, WILAYAH, vs, METODE } from '../lib'
 import { Btn, Card, Chip, Chips, Empty, Field, Head, Modal, Row, useAction } from '../ui'
 import { useData } from './App'
 
-const FLOW = ['draft', 'dikirim', 'diterima', 'payment', 'berhasil']
-const LABEL = { draft: 'Draft', dikirim: 'Dikirim', diterima: 'Diterima (QC)', payment: 'Payment', berhasil: 'Berhasil', refund: 'Refund' }
+const FLOW = ['draft', 'payment', 'dikirim', 'diterima', 'berhasil']
+const LABEL = { draft: 'Draft', dikirim: 'Dikirim', diterima: 'Diterima (QC)', payment: 'Pembayaran', berhasil: 'Berhasil', refund: 'Refund' }
 
 export function Track({ status }) {
-  const p = { draft: 0, dikirim: .55, diterima: 1, payment: 1, berhasil: 1, refund: 1 }[status]
+  const p = { draft: 0, payment: 0, diproses: 0, dikirim: .55, diterima: 1, berhasil: 1, refund: 1 }[status]
   return <div className="map" role="img" aria-label="Peta perjalanan kurir">
     <svg viewBox="0 0 320 130"><path id="rute" d="M28 100 C 90 100, 80 40, 150 52 S 240 110, 292 30" /><circle cx="28" cy="100" r="7" /><circle cx="292" cy="30" r="7" className="end" />
       <circle r="9" className={'truck' + (status === 'dikirim' ? ' moving' : '')} style={{ offsetDistance: p * 100 + '%' }} /></svg>
@@ -22,27 +22,29 @@ export function Deposit() {
   const { id } = useParams()
   const { deposits, me, name, reload } = useData()
   const [busy, run] = useAction()
-  const [proof, setProof] = useState('')
+  const [method, setMethod] = useState('')
   const s = deposits.find(x => x.id === +id)
   if (!s) return <><Head title="Detail setoran" back /><Empty>Setoran tidak ditemukan.</Empty></>
   const sup = me.role === 'supplier'
   const at = FLOW.indexOf(s.status === 'refund' ? 'diterima' : s.status)
-  const act = (a, ok, p) => run(async () => { await rpc('advance_deposit', { p_id: s.id, p_action: a, p_proof: p || null }); await reload() }, ok)
+  const act = (a, ok, m) => run(async () => { await rpc('advance_deposit', { p_id: s.id, p_action: a, p_method: m || null }); await reload() }, ok)
   return <>
     <Head title="Detail setoran" back />
     <div className="narrow">
-      <Card><div className="between"><small>{s.code}</small><Chip status={s.status} /></div><h3>{s.commodity}</h3><p>{name(sup ? s.farmer_id : s.supplier_id)}, {s.qty_kg} kg, Gr. {s.grade}</p></Card>
+      <Card><div className="between"><small>{s.code}</small><Chip status={vs(s)} /></div><h3>{s.commodity}</h3><p>{name(sup ? s.farmer_id : s.supplier_id)}, {s.qty_kg} kg, Gr. {s.grade}</p></Card>
       {s.status === 'dikirim' && <Track status="dikirim" />}
       <Card><h3>Alur status</h3><ol className="timeline">{[...FLOW.slice(0, s.status === 'refund' ? 3 : 5), ...(s.status === 'refund' ? ['refund'] : [])].map((k, i) => <li key={k} className={(i <= at || k === 'refund' ? 'on' : '') + (k === s.status ? ' now' : '') + (k === 'refund' ? ' bad' : '')}>{LABEL[k]}</li>)}</ol></Card>
-      <Card><Row k="Jumlah" v={s.qty_kg + ' kg'} /><Row k="Harga per kg" v={rp(s.price_per_kg)} /><Row k={s.status === 'berhasil' ? 'Sudah dibayar' : s.status === 'refund' ? 'Nilai direfund' : 'Belum dibayar'} v={rp(nilai(s))} strong={s.status === 'berhasil' ? 'plus' : 'warn'} />{s.proof_name && <Row k="Bukti transfer" v={s.proof_name} />}</Card>
-      {s.status === 'draft' && !sup && <Btn kind="wide" busy={busy} onClick={() => act('kirim', 'Setoran dikirim')}>Kirim sekarang</Btn>}
-      {s.status === 'dikirim' && <Btn kind="wide" busy={busy} onClick={() => act('terima', 'Buah tercatat diterima')}>{sup ? 'Konfirmasi buah diterima' : 'Buah sudah diterima'}</Btn>}
-      {s.status === 'diterima' && (sup ? <Link className="btn wide" to="/app/qc">Periksa di QC</Link> : <p className="note">Buah sudah tiba. Supplier memeriksa kondisi buah sebelum membayar.</p>)}
-      {s.status === 'payment' && (sup ? <Card>
-        <h3>Transfer antar bank</h3><Row k="Jumlah" v={rp(nilai(s))} />
-        <Field label="Bukti transfer" type="file" accept="image/*,.pdf" onChange={e => setProof(e.target.files[0]?.name || '')} />
-        <Btn kind="wide" busy={busy} disabled={!proof} onClick={() => act('bayar', 'Pembayaran tercatat', proof)}>Kirim bukti dan selesaikan</Btn>
-      </Card> : <p className="note">Buah lolos QC. Menunggu pembayaran dari supplier.</p>)}
+      <Card><Row k="Jumlah" v={s.qty_kg + ' kg'} /><Row k="Harga per kg" v={rp(s.price_per_kg)} /><Row k={s.status === 'berhasil' ? 'Sudah dibayar' : s.status === 'refund' ? 'Nilai direfund' : s.paid_at ? 'Sudah dibayar supplier' : 'Belum dibayar'} v={rp(nilai(s))} strong={s.status === 'berhasil' ? 'plus' : 'warn'} />{s.pay_method && <Row k="Metode pembayaran" v={METODE[s.pay_method]} />}<Row k="Penerimaan dana" v={s.payout_method === 'rekening' ? 'Rekening bank' : 'Dompet Fruvi'} /></Card>
+      {s.status === 'draft' && (sup ? <p className="note">Draft dari pemasok. Menunggu pemasok mengajukan setoran.</p> : <Btn kind="wide" busy={busy} onClick={() => act('ajukan', 'Setoran diajukan ke supplier')}>Ajukan ke supplier</Btn>)}
+      {s.status === 'payment' && !s.paid_at && (sup ? <Card>
+        <h3>Pilih metode pembayaran</h3><Row k="Total bayar" v={rp(nilai(s))} />
+        <div className="methods" role="radiogroup" aria-label="Metode pembayaran">{Object.entries(METODE).map(([k, l]) => <label key={k} className={'method' + (method === k ? ' on' : '')}><input type="radio" name="metode" value={k} checked={method === k} onChange={() => setMethod(k)} />{l}</label>)}</div>
+        <Btn kind="wide" busy={busy} disabled={!method} onClick={() => act('bayar', 'Pembayaran dikirim, buah segera diantar', method)}>Bayar sekarang</Btn>
+      </Card> : <p className="note">Setoran sudah diajukan. Menunggu supplier memilih metode dan membayar.</p>)}
+      {s.status === 'payment' && s.paid_at && <p className="note">Pembayaran lewat {METODE[s.pay_method]} sedang diproses. Buah diantar otomatis, halaman ini ikut berubah sendiri.</p>}
+      {s.status === 'dikirim' && <p className="note">Buah sedang diantar. Status berubah otomatis begitu tiba.</p>}
+      {s.status === 'diterima' && (sup ? <><p className="note">Buah sudah tiba. Periksa di QC, atau biarkan lolos otomatis dalam beberapa detik.</p><Link className="btn wide" to="/app/qc">Periksa di QC</Link></> : <p className="note">Buah sudah tiba dan sedang diperiksa QC.</p>)}
+      {s.status === 'berhasil' && <p className="note ok">{s.payout_method === 'rekening' ? 'Dana sudah dikirim ke rekening bank kamu.' : 'Dana sudah masuk ke Dompet Fruvi.'}</p>}
       {s.status === 'refund' && <p className="note bad">Buah rusak di atas 40%. Setoran tidak dibayar.</p>}
     </div>
   </>

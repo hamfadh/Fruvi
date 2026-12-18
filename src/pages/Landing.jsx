@@ -8,7 +8,7 @@ import { InstallButton } from '../pwa'
 
 const STEPS = [
   [Leaf, 'Panen', 'Pilih permintaan supplier yang terbuka, tentukan jumlah, lalu kirim hasil panenmu.'],
-  [Factory, 'Supplier', 'Buah diterima dan diperiksa. Rusak 40% atau kurang lanjut dibayar, di atas itu refund.'],
+  [Factory, 'Supplier', 'Bayar lebih dulu lewat metode pilihanmu, buah diantar, lalu diperiksa. Rusak di atas 40% di-refund.'],
   [Wallet, 'Bayar', 'Dana masuk ke saldo dompet dan bisa ditarik ke rekening bank.'],
 ]
 const PERKS = [
@@ -24,7 +24,7 @@ const FOR = {
 const FAQ = [
   ['Apakah harus punya lahan sendiri?', 'Tidak. Lahan sewa juga bisa, tandai saat mendaftar. Lahan sengketa tidak diterima.'],
   ['Berapa minimal permintaan buah?', 'Supplier membuat permintaan minimal 50 kg.'],
-  ['Kapan saya dibayar?', 'Setelah buah lolos pemeriksaan dan supplier menyelesaikan pembayaran.'],
+  ['Kapan saya dibayar?', 'Supplier membayar lebih dulu, lalu buah diantar. Begitu lolos pemeriksaan, dana masuk ke dompet atau rekeningmu.'],
 ]
 
 export default function Landing() {
