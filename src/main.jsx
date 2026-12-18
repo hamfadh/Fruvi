@@ -8,12 +8,14 @@ import { SessionProvider } from './lib'
 import Landing from './pages/Landing'
 import { Login, Register, Complete, Forgot, ResetPassword } from './pages/Auth'
 import App from './pages/App'
+import { InfoPage } from './pages/Info'
 const Admin = lazy(() => import('./pages/Admin'))
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter><ToastProvider><SessionProvider>
     <Suspense fallback={null}><Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/info/:slug" element={<InfoPage />} />
       <Route path="/masuk" element={<Login />} />
       <Route path="/daftar" element={<Register />} />
       <Route path="/lupa" element={<Forgot />} />
