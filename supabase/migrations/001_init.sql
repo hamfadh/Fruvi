@@ -268,7 +268,7 @@ end $$;
 create function public.admin_setting(p_token text, p_key text, p_value text) returns void language plpgsql security definer set search_path='' as $$
 begin
   perform private.check_admin(p_token);
-  if p_key not in ('flyer','kontak_wa','kontak_email') then raise exception 'Pengaturan tidak dikenal'; end if;
+  if p_key not in ('flyer','kontak_wa','kontak_email','kontak_instagram') then raise exception 'Pengaturan tidak dikenal'; end if;
   if length(p_value) > 1500000 then raise exception 'Gambar terlalu besar (maks. 1 MB)'; end if;
   if p_key='flyer' and p_value<>'' and p_value !~ '^data:image/(png|jpeg|webp);base64,' then raise exception 'Format harus JPG, PNG, atau WebP'; end if;
   insert into public.settings values (p_key,p_value) on conflict (key) do update set value=excluded.value;

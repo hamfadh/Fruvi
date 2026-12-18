@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Leaf, Factory, Wallet, Plus, Tag, Truck, MessageCircle, BellRing, Check, ArrowRight } from 'lucide-react'
 import { supabase, useSession } from '../lib'
 import { Logo } from '../ui'
+import { Footer } from './Info'
 
 const STEPS = [
   [Leaf, 'Panen', 'Pilih permintaan supplier yang terbuka, tentukan jumlah, lalu kirim hasil panenmu.'],
@@ -65,6 +66,6 @@ export default function Landing() {
       <div><BellRing size={22} /><h2>Siap menyetor atau menerima panen?</h2><p>Buat akun gratis dan mulai dalam beberapa menit.</p></div>
       <Link className="btn white" to={session ? '/app' : '/daftar'}>{session ? 'Buka aplikasi' : 'Daftar sekarang'}<ArrowRight size={16} /></Link>
     </section>
-    <footer><Logo /><p>{cfg.kontak_wa ? `WhatsApp ${cfg.kontak_wa}` : 'Kontak belum diisi'}<br />{cfg.kontak_email}</p><p>© Fruvi</p></footer>
+    <Footer />
   </div>
 }

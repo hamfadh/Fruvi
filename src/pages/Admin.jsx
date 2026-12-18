@@ -68,8 +68,8 @@ export default function Admin() {
           {cfg.flyer ? <img src={cfg.flyer} alt="Flyer saat ini" /> : <Empty>Belum ada flyer.</Empty>}
           <Field label="Pilih gambar baru" type="file" accept="image/png,image/jpeg,image/webp" onChange={flyer} disabled={busy} />
           {cfg.flyer && <Btn kind="ghost" onClick={() => setting('flyer', '', 'Flyer dihapus')}>Hapus flyer</Btn>}</section>
-        <section><h2>Kontak</h2><form onSubmit={e => { e.preventDefault(); const f = new FormData(e.target); setting('kontak_wa', f.get('wa')).then(ok => ok && setting('kontak_email', f.get('email'), 'Kontak disimpan')) }}>
-          <Field label="WhatsApp" name="wa" defaultValue={cfg.kontak_wa} /><Field label="Email" name="email" type="email" defaultValue={cfg.kontak_email} /><Btn type="submit" busy={busy}>Simpan kontak</Btn></form></section>
+        <section><h2>Kontak</h2><form onSubmit={e => { e.preventDefault(); const f = new FormData(e.target); setting('kontak_wa', f.get('wa')).then(ok => ok && setting('kontak_email', f.get('email'))).then(ok => ok && setting('kontak_instagram', f.get('ig'), 'Kontak disimpan')) }}>
+          <Field label="WhatsApp" name="wa" defaultValue={cfg.kontak_wa} /><Field label="Email" name="email" type="email" defaultValue={cfg.kontak_email} /><Field label="Instagram" name="ig" hint="Username atau alamat profil" defaultValue={cfg.kontak_instagram} /><Btn type="submit" busy={busy}>Simpan kontak</Btn></form></section>
       </div>}
     </main>
   </div>
