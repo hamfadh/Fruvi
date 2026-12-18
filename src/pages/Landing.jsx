@@ -42,7 +42,7 @@ export default function Landing() {
       <div className="hero-copy">
         <h1>Setor panen ke supplier, bayarannya jelas.</h1>
         <p>Fruvi mempertemukan pemasok buah dengan supplier. Lihat kuota dan harga, jadwalkan pengiriman, pantau sampai dana masuk.</p>
-        <div className="actions"><Link className="btn" to={masuk}>{session ? 'Buka aplikasi' : 'Mulai sekarang'}</Link><Link className="btn ghost" to="/daftar">Daftar akun</Link></div>
+        <div className="actions"><Link className="btn" to={masuk}>{session ? 'Buka aplikasi' : 'Mulai sekarang'}</Link><Link className="btn ghost" to="/mulai">Daftar akun</Link></div>
       </div>
       <figure className="flyer">
         {cfg.flyer ? <img src={cfg.flyer} alt="Flyer Fruvi" /> : <div className="flyer-empty"><img src="/logo.svg" alt="" width="64" /><strong>Tempat flyer</strong><span>1080 × 1350 px (4:5)<br />JPG, PNG, atau WebP, maks. 1 MB<br />Jarak aman 60 px dari tepi</span></div>}
@@ -64,7 +64,7 @@ export default function Landing() {
     </section>
     <section className="cta reveal">
       <div><BellRing size={22} /><h2>Siap menyetor atau menerima panen?</h2><p>Buat akun gratis dan mulai dalam beberapa menit.</p></div>
-      <Link className="btn white" to={session ? '/app' : '/daftar'}>{session ? 'Buka aplikasi' : 'Daftar sekarang'}<ArrowRight size={16} /></Link>
+      <Link className="btn white" to={session ? '/app' : '/mulai'}>{session ? 'Buka aplikasi' : 'Daftar sekarang'}<ArrowRight size={16} /></Link>
     </section>
     <Footer />
   </div>

@@ -22,7 +22,7 @@ export function Login() {
       <Btn type="submit" kind="wide" busy={busy}>Masuk</Btn>
     </form>
     <p className="center"><Link to="/lupa">Lupa kata sandi?</Link></p>
-    <p className="center">Belum punya akun? <Link to="/daftar">Daftar sekarang</Link></p>
+    <p className="center">Belum punya akun? <Link to="/mulai">Daftar sekarang</Link></p>
   </Shell>
 }
 
