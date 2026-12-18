@@ -1,3 +1,4 @@
+import { InstallCard } from '../pwa'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Send, ArrowDown, ArrowUp, RefreshCw, FileText, HelpCircle, LogOut, ChevronRight, Plus } from 'lucide-react'
@@ -99,6 +100,7 @@ export function Profile() {
     <div className="narrow">
       <Card className="id"><span className="avatar">{(me.full_name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span><div><h3>{me.data.nama_usaha || me.full_name}</h3><p>{me.username ? '@' + me.username : 'Akun Fruvi'}</p><Chip tone={{ terverifikasi: 'hijau', ditolak: 'merah' }[me.verification] || 'kuning'}>{me.verification}</Chip></div></Card>
       {Object.entries(fields).map(([t, list]) => <Card key={t}><div className="between"><h3>{t}</h3><Btn kind="ghost small" onClick={() => open(t)}>Edit</Btn></div>{list.map(([k, l]) => <Row key={k} k={l} v={get(k)} />)}</Card>)}
+      <InstallCard />
       <Card className="menu-list">
         <button type="button" onClick={() => setPw('')}>Ubah kata sandi<ChevronRight size={16} /></button>
         {me.role === 'pemasok' && <Link to="/app/laporan"><span><FileText size={16} />Laporan hasil</span><ChevronRight size={16} /></Link>}

@@ -4,6 +4,7 @@ import { Leaf, Factory, Wallet, Plus, Tag, Truck, MessageCircle, BellRing, Check
 import { supabase, useSession } from '../lib'
 import { Logo } from '../ui'
 import { Footer } from './Info'
+import { InstallButton } from '../pwa'
 
 const STEPS = [
   [Leaf, 'Panen', 'Pilih permintaan supplier yang terbuka, tentukan jumlah, lalu kirim hasil panenmu.'],
@@ -37,7 +38,7 @@ export default function Landing() {
   }, [])
   const masuk = session ? '/app' : '/masuk'
   return <div className="land">
-    <nav><Logo /><span><a href="#cara">Cara kerja</a><a href="#untuk">Untuk siapa</a><a href="#faq">FAQ</a></span><Link className="btn small" to={masuk}>{session ? 'Buka aplikasi' : 'Masuk'}</Link></nav>
+    <nav><Logo /><span><a href="#cara">Cara kerja</a><a href="#untuk">Untuk siapa</a><a href="#faq">FAQ</a></span><InstallButton /><Link className="btn small" to={masuk}>{session ? 'Buka aplikasi' : 'Masuk'}</Link></nav>
     <section className="hero">
       <div className="hero-copy">
         <h1>Setor panen ke supplier, bayarannya jelas.</h1>
